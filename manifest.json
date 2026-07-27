@@ -1,0 +1,10 @@
+{
+  "name": "FluxoFinance",
+  "short_name": "FluxoFinance",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "description": "Aplicativo de Controle e Gestão Financeira Pessoal com Rastreamento de Devedores e Conferência de Lançamentos."
+}
