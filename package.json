@@ -1,0 +1,9 @@
+{
+  "name": "fluxofinance",
+  "version": "1.0.0",
+  "description": "FluxoFinance PWA Static Web App",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Building static PWA...'"
+  }
+}
