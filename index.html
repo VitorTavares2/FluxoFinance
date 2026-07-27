@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FluxoFinance — Gestão Financeira Pessoal</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FluxoFinance">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1>FluxoFinance</h1>
+            <span class="badge-status">Executável Mobile</span>
+          </div>
+        </div>
+        <button id="btn-export-month-json" class="btn-action primary compact" title="Exportar Log Mensal em JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar Log (.json)
+        </button>
+      </div>
+
+      <!-- Month Selector Bar -->
+      <div class="month-selector">
+        <button id="prev-month" class="btn-month">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="current-month-display">
+          <span id="display-month-year">Carregando...</span>
+          <button id="btn-today" class="btn-chip">Ir p/ Mês Atual</button>
+        </div>
+        <button id="next-month" class="btn-month">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Alert Banner -->
+    <div id="alert-banner" class="alert-banner hidden">
+      <div class="alert-content">
+        <span class="alert-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <div class="alert-text" id="alert-message">
+          Você tem lançamentos e cobranças pendentes para os próximos dias!
+        </div>
+      </div>
+      <button id="btn-dismiss-alert" class="btn-dismiss">✕</button>
+    </div>
+
+    <!-- Main Content Tabs -->
+    <main class="main-content">
+      
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-page active">
+        <!-- Summary Cards Grid -->
+        <div class="summary-grid">
+          <div class="card card-balance">
+            <div class="card-balance-header">
+              <div class="card-label">Saldo Conferido (Realizado)</div>
+              <button id="btn-edit-initial-balance" class="btn-chip-light" title="Configurar Saldo Inicial">
+                ⚙️ Saldo Inicial: <span id="val-start-balance">R$ 0,00</span>
+              </button>
+            </div>
+            <div class="card-value" id="val-balance-realized">R$ 0,00</div>
+            <div class="card-sub" id="val-balance-diff">Projeção Final: R$ 0,00</div>
+          </div>
+
+          <div class="card card-income">
+            <div class="card-label">Entradas no Mês</div>
+            <div class="card-value" id="val-income">R$ 0,00</div>
+            <div class="card-progress">
+              <div id="bar-income" class="progress-fill fill-green" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="card card-expense">
+            <div class="card-label">Saídas no Mês</div>
+            <div class="card-value" id="val-expense">R$ 0,00</div>
+            <div class="card-progress">
+              <div id="bar-expense" class="progress-fill fill-red" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Bar -->
+        <div class="quick-actions">
+          <button id="btn-open-tx-modal" class="btn-action primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Lançamento
+          </button>
+          <button id="btn-open-debtor-modal" class="btn-action secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Cobrança / Devedor
+          </button>
+        </div>
+
+        <!-- Section: Debtors & Receivables Preview -->
+        <div class="section-container">
+          <div class="section-header">
+            <h3>Contas a Receber & Devedores</h3>
+            <button id="btn-view-all-debtors" class="btn-link">Ver Todos →</button>
+          </div>
+          <div id="debtors-summary-list" class="debtors-summary-list">
+            <!-- Dynamic items -->
+          </div>
+        </div>
+
+        <!-- Section: Transactions for current month -->
+        <div class="section-container">
+          <div class="section-header">
+            <h3>Lançamentos do Mês</h3>
+            <div class="filter-group">
+              <button class="btn-filter active" data-filter="all">Todos</button>
+              <button class="btn-filter" data-filter="pending">Pendentes</button>
+              <button class="btn-filter" data-filter="verified">Conferidos</button>
+            </div>
+          </div>
+          <div id="tx-list" class="tx-list">
+            <!-- Dynamic items -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DEBTORS (DEVEDORES) -->
+      <section id="tab-debtors" class="tab-page hidden">
+        <div class="section-container">
+          <div class="section-header">
+            <h2>Devedores & Vendas Pessoais</h2>
+            <button id="btn-add-debtor" class="btn-action primary compact">
+              + Cadastrar Devedor
+            </button>
+          </div>
+          <p class="section-desc">Acompanhe quem te deve dinheiro, valores pendentes e registre recebimentos parciais ou totais.</p>
+          
+          <div class="debtor-stats-grid">
+            <div class="mini-stat">
+              <span class="stat-label">Total a Receber</span>
+              <span class="stat-val text-green" id="debtor-total-pending">R$ 0,00</span>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-label">Pessoas Devendo</span>
+              <span class="stat-val" id="debtor-count">0 pessoas</span>
+            </div>
+          </div>
+
+          <div id="debtors-full-list" class="debtors-full-list">
+            <!-- Dynamic list -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CATEGORIES & ANALYTICS -->
+      <section id="tab-analytics" class="tab-page hidden">
+        <div class="section-container">
+          <h2>Análise & Categorias</h2>
+          <p class="section-desc">Distribuição visual dos seus gastos e entradas no mês selecionado.</p>
+          
+          <div class="analytics-card">
+            <h3>Distribuição por Categoria</h3>
+            <div class="chart-container">
+              <canvas id="category-chart" width="280" height="280"></canvas>
+            </div>
+            <div id="category-legend" class="category-legend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS & BACKUP -->
+      <section id="tab-settings" class="tab-page hidden">
+        <div class="section-container">
+          <h2>Configurações & Executável Celular</h2>
+
+          <div class="settings-card">
+            <h3>💰 Saldo Inicial da Conta Base</h3>
+            <p>Configure o saldo inicial em conta antes do início do controle acumulado.</p>
+            <div class="settings-actions">
+              <div class="form-row">
+                <input type="number" id="input-base-balance" step="0.01" placeholder="Ex: 2500,00">
+                <button id="btn-save-base-balance" class="btn-action primary compact">Salvar Saldo</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="settings-card">
+            <h3>Como Instalar no Celular (Modo Executável)</h3>
+            <p>1. Acesse este site pelo Safari (iPhone) ou Chrome (Android).</p>
+            <p>2. Toque no botão de compartilhamento ou menu de opções.</p>
+            <p>3. Selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
+            <p>Ele abrirá em tela cheia sem barras, agindo exatamente como um app instalado!</p>
+          </div>
+
+          <div class="settings-card">
+            <h3>Exportar Log Mensal para o Obsidian</h3>
+            <p>Baixe o arquivo JSON do mês selecionado para colar no chat da nossa IA e gerar relatórios no Obsidian.</p>
+            <div class="settings-actions">
+              <button id="btn-export-month-json-settings" class="btn-action primary">
+                Exportar Log Mensal (JSON)
+              </button>
+              <button id="btn-export-json" class="btn-action secondary">
+                Backup Completo de Todos os Anos (JSON)
+              </button>
+              <label for="import-json-file" class="btn-action secondary">
+                Importar Backup (JSON)
+                <input type="file" id="import-json-file" accept=".json" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-card danger-zone">
+            <h3>Área de Perigo</h3>
+            <p>Apagar todos os lançamentos e devedores cadastrados.</p>
+            <button id="btn-reset-data" class="btn-action danger">
+              Redefinir Todos os Dados
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar for Mobile -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tab-dashboard">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </span>
+        <span class="nav-label">Início</span>
+      </button>
+      <button class="nav-item" data-tab="tab-debtors">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="nav-label">Devedores</span>
+      </button>
+      <button class="nav-item" data-tab="tab-analytics">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        <span class="nav-label">Análise</span>
+      </button>
+      <button class="nav-item" data-tab="tab-settings">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </span>
+        <span class="nav-label">Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- Floating Action Button -->
+    <button id="fab-add" class="fab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <!-- MODAL: TRANSACTION -->
+    <div id="modal-tx" class="modal-overlay hidden">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3 id="modal-tx-title">Novo Lançamento</h3>
+          <button id="btn-close-tx-modal" class="btn-close">✕</button>
+        </div>
+        <form id="form-tx">
+          <input type="hidden" id="tx-id">
+          
+          <div class="form-group-toggle">
+            <button type="button" class="btn-toggle active" data-type="expense">Saída (Gasto)</button>
+            <button type="button" class="btn-toggle" data-type="income">Entrada (Ganho)</button>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-description">Descrição</label>
+            <input type="text" id="tx-description" placeholder="Ex: Salário, Supermercado, Aluguel..." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-amount">Valor (R$)</label>
+              <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0,00" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-date">Data</label>
+              <input type="date" id="tx-date" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-category">Categoria</label>
+              <select id="tx-category" required>
+                <option value="Salário">💼 Salário</option>
+                <option value="Vendas / Serviços">💼 Vendas / Serviços</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Estudos">Estudos / Faculdade</option>
+                <option value="Lazer">Lazer & Estilo de Vida</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Assinaturas">Assinaturas & Serviços</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tx-status">Status de Conferência</label>
+              <select id="tx-status" required>
+                <option value="pending">Pendente</option>
+                <option value="verified">Conferido / Pago</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" id="tx-recurring"> Lançamento Recorrente (Repetir Todo Mês)
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-delete-tx" class="btn-danger hidden">Excluir</button>
+            <button type="submit" class="btn-primary">Salvar Lançamento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: DEBTOR -->
+    <div id="modal-debtor" class="modal-overlay hidden">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3 id="modal-debtor-title">Novo Devedor / Conta a Receber</h3>
+          <button id="btn-close-debtor-modal" class="btn-close">✕</button>
+        </div>
+        <form id="form-debtor">
+          <input type="hidden" id="debtor-id">
+
+          <div class="form-group">
+            <label for="debtor-name">Nome do Devedor</label>
+            <input type="text" id="debtor-name" placeholder="Ex: João da Silva, Marcos..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="debtor-description">Referente a (Descrição)</label>
+            <input type="text" id="debtor-description" placeholder="Ex: Venda do Celular, Empréstimo..." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="debtor-amount">Valor Devido (R$)</label>
+              <input type="number" id="debtor-amount" step="0.01" min="0.01" placeholder="0,00" required>
+            </div>
+            <div class="form-group">
+              <label for="debtor-date">Data Prevista p/ Cobrar</label>
+              <input type="date" id="debtor-date" required>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-delete-debtor" class="btn-danger hidden">Excluir</button>
+            <button type="submit" class="btn-primary">Salvar Devedor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
